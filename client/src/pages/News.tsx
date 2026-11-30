@@ -73,16 +73,16 @@ export default function News() {
           <div className="mb-8 flex flex-col justify-between gap-5 border-b border-[#cdeaf5] pb-6 md:flex-row md:items-end">
             <div>
               <h2 className="headline-section">
-                Wins and spills: laws, upgrades, warnings, money, plants, science, waters, and field crews.
+                After a bad flush: wipes, clogs, laws, tech, costs, education, and wipe-linked waters.
               </h2>
             </div>
             <p className="max-w-xl text-sm leading-6 text-[#526d82]">
               {markTaxpayer(
-                "Every cycle hunts good and bad nationwide—municipal upgrades and education wins alongside spills, DOH advisories, clog costs, and taxpayer bills from utilities and treatment plants—then fills with the 2020–2026 standing archive.",
+                "Every cycle hunts Flush Report stories—flushable and non-flushable trash, utility warnings, labeling laws, clog costs on the taxpayer, collections tech, and coastal spills when wipes or sewage connect—then fills with the 2020–2026 standing archive.",
               )}
             </p>
             <p className="max-w-xl font-mono text-[10px] font-black uppercase tracking-[0.16em] text-[#64748b]">
-              New finds first · Wins · Spills · Cities · Utilities · Plants · Laws · Costs · Drop 10:00am ET
+              New finds first · Wipes · Clogs · Laws · Tech · Costs · Education · Drop 10:00am ET
             </p>
           </div>
 
