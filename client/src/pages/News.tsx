@@ -73,16 +73,16 @@ export default function News() {
           <div className="mb-8 flex flex-col justify-between gap-5 border-b border-[#cdeaf5] pb-6 md:flex-row md:items-end">
             <div>
               <h2 className="headline-section">
-                Laws, proposals, solutions, spills, warnings, money, technology, science, waters, and field crews.
+                Wins and spills: laws, upgrades, warnings, money, plants, science, waters, and field crews.
               </h2>
             </div>
             <p className="max-w-xl text-sm leading-6 text-[#526d82]">
               {markTaxpayer(
-                "Every cycle starts by hunting new coverage across the full umbrella—laws, proposals, solutions, spills, science, conservation waters, tech, and taxpayer costs—then fills with the 2020–2026 standing archive.",
+                "Every cycle hunts good and bad nationwide—municipal upgrades and education wins alongside spills, DOH advisories, clog costs, and taxpayer bills from utilities and treatment plants—then fills with the 2020–2026 standing archive.",
               )}
             </p>
             <p className="max-w-xl font-mono text-[10px] font-black uppercase tracking-[0.16em] text-[#64748b]">
-              New finds first · Laws · Proposals · Solutions · Archive 2020–2026 · Drop 10:00am ET
+              New finds first · Wins · Spills · Cities · Utilities · Plants · Laws · Costs · Drop 10:00am ET
             </p>
           </div>
 
