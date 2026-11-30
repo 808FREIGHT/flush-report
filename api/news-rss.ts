@@ -1,39 +1,33 @@
-import { handleNewsRss } from "../server/newsProxyCore";
+import { handleNewsRss } from "./_lib/newsProxyCore";
 
-type VercelRequestLike = {
-  method?: string;
-  query?: Record<string, string | string[] | undefined>;
+export const config = {
+  runtime: "edge",
 };
-
-type VercelResponseLike = {
-  statusCode: number;
-  setHeader: (name: string, value: string) => void;
-  end: (body?: string) => void;
-};
-
-function queryParam(query: VercelRequestLike["query"], key: string): string | undefined {
-  const value = query?.[key];
-  if (typeof value === "string") return value;
-  if (Array.isArray(value)) return value[0];
-  return undefined;
-}
 
 /**
- * Vercel serverless: GET /api/news-rss?q=...
+ * Vercel Edge: GET /api/news-rss?q=...
  * Keeps the client-side daily scrape working on static Vercel hosting.
  */
-export default async function handler(req: VercelRequestLike, res: VercelResponseLike) {
-  if (req.method !== "GET") {
-    res.statusCode = 405;
-    res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.setHeader("Cache-Control", "public, max-age=300");
-    res.end(JSON.stringify({ error: "Method not allowed." }));
-    return;
+export default async function handler(request: Request): Promise<Response> {
+  if (request.method !== "GET") {
+    return new Response(JSON.stringify({ error: "Method not allowed." }), {
+      status: 405,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "public, max-age=300",
+      },
+    });
   }
 
-  const result = await handleNewsRss(queryParam(req.query, "q"));
-  res.statusCode = result.status;
-  res.setHeader("Content-Type", result.contentType);
-  if (result.cacheControl) res.setHeader("Cache-Control", result.cacheControl);
-  res.end(result.body);
+  const query = new URL(request.url).searchParams.get("q");
+  const result = await handleNewsRss(query);
+  const headers: Record<string, string> = {
+    "Content-Type": result.contentType,
+  };
+  if (result.cacheControl) headers["Cache-Control"] = result.cacheControl;
+
+  return new Response(result.body, {
+    status: result.status,
+    headers,
+  });
 }

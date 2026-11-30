@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "http";
-import { handleArticleAccess, handleNewsRss, type NewsProxyResult } from "./newsProxyCore";
+import { handleArticleAccess, handleNewsRss, type NewsProxyResult } from "../api/_lib/newsProxyCore";
 
 function sendResult(res: ServerResponse, result: NewsProxyResult) {
   res.statusCode = result.status;
