@@ -1,7 +1,7 @@
 /**
  * Shared news-proxy logic used by:
+ * - Vercel serverless routes under /api (must live in api/_lib so Vercel bundles it)
  * - Express / Vite middleware (local + Node host)
- * - Vercel serverless routes under /api
  */
 
 const GOOGLE_NEWS_HOST = "news.google.com";
