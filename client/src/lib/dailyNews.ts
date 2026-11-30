@@ -36,20 +36,32 @@ export type WildlifeImpactStory = {
   ogImage?: string;
 };
 
-const CACHE_KEY = "flush-report-daily-news-v9";
+const CACHE_KEY = "flush-report-daily-news-v10";
 const WILDLIFE_CACHE_KEY = "flush-report-weekly-wildlife-archive-v5";
 const OG_IMAGE_CACHE_KEY = "flush-report-og-image-cache-v1";
 const SCRAPE_STATUS_KEY = "flush-report-scrape-status-v1";
 const ACCESS_CHECK_CACHE_KEY = "flush-report-article-access-cache-v2";
-const NEWS_LIMIT = 24;
+const NEWS_LIMIT = 32;
 
 /** Always hunt recent stories across the whole desk before lane fill / standing archive. */
 const UMBRELLA_FRESH_QUERIES = [
+  // Wipes / nondispersibles desk (core brand beat)
   '(flushable wipes OR "do not flush" OR nondispersible OR WIPPES) (sewer OR wastewater OR utility OR legislation OR bill OR proposal) when:30d',
   '(wipe labeling OR flushability OR "do not flush") (law OR bill OR proposal OR ordinance OR regulation) when:90d',
   '(wastewater OR sewer) (screening OR grinder OR "solids handling" OR pump OR solution OR pilot) (wipes OR ragging OR nonflushable) when:90d',
   '(Surfrider OR "receiving water" OR estuary OR "sewage spill") (wipes OR flushable OR nondispersible) when:90d',
   '(IWSFG OR "flushability standard" OR dispersibility OR microplastic) (wipes OR flushable) when:1y',
+  // Nationwide municipalities / utilities / plants — bad news (spills, failures, advisories, costs)
+  '(wastewater OR sewer OR sewage) (city OR county OR municipality OR "public works" OR utility) (spill OR overflow OR discharge OR backup OR advisory) when:30d',
+  '("wastewater treatment plant" OR WWTP OR WRRF OR "water reclamation" OR "pump station" OR "lift station") (spill OR overflow OR discharge OR clog OR failure OR repair) when:30d',
+  '("department of health" OR DOH OR "clean water branch" OR EPA) (wastewater OR sewage) (discharge OR spill OR advisory OR beach OR outfall) when:30d',
+  '(sewer OR wastewater) (rate OR ratepayer OR taxpayer OR bill OR fee OR bond OR budget OR "repair cost") (utility OR city OR county OR plant) when:90d',
+  '(wastewater OR sewer OR "flushable wipes" OR "do not flush") (legislation OR ordinance OR bill OR regulation OR labeling) (city OR state OR county OR utility) when:90d',
+  // Nationwide municipalities / utilities / plants — good news (upgrades, grants, education, wins)
+  '(wastewater OR sewer) (city OR county OR utility OR municipality) (upgrade OR improvement OR grant OR funding OR retrofit OR modernization) when:90d',
+  '("wastewater treatment plant" OR WWTP OR WRRF OR "pump station") (upgrade OR completes OR opens OR expands OR improves OR investment) when:90d',
+  '("do not flush" OR "bin the wipe" OR flushable wipes) (education OR outreach OR campaign OR awareness) (utility OR city OR county) when:90d',
+  '(WIPPES OR "do not flush" labeling OR flushability) (passes OR signed OR enacted OR approved OR takes effect) when:1y',
 ];
 export const SITE_REGION_LOCK = "US_ONLY";
 const MIN_WEEKLY_WILDLIFE_STORIES = 3;
@@ -155,8 +167,10 @@ const newsLanes: NewsLane[] = [
       "flushable wipes legislation bill proposal WIPPES Act do not flush label",
       "wet wipes law ordinance policy proposal regulation do not flush labeling",
       "flushability standard proposal labeling rulemaking wastewater wipes",
+      "city county wastewater ordinance sewer use regulation utility bill",
+      "state wastewater legislation sewer overflow SSO CSO consent decree",
     ],
-    matcher: /(legislation|bill|law|rule|policy|senate|house|act|regulation|labeling|proposal|ordinance|rulemaking)/i,
+    matcher: /(legislation|bill|law|rule|policy|senate|house|act|regulation|labeling|proposal|ordinance|rulemaking|consent decree)/i,
     minItems: 2,
   },
   {
@@ -165,26 +179,37 @@ const newsLanes: NewsLane[] = [
       "wastewater solution screening grinder solids handling pump flushable wipes",
       "pilot project wipe capture non-flushables collection system solution",
       "Do Not Flush education campaign Bin the Wipe solution utility outreach",
+      "wastewater treatment plant upgrade retrofit municipal sewer improvement",
+      "city utility completes sewer upgrade grant funding wastewater plant improvement",
+      "municipal wastewater modernization screening project opens expands",
     ],
-    matcher: /(solution|pilot|innovation|retrofit|upgrade|education campaign|bin the wipe|mitigation|remediation|fix)/i,
-    minItems: 2,
+    matcher:
+      /(solution|pilot|innovation|retrofit|upgrade|education campaign|bin the wipe|mitigation|remediation|fix|completes|modernization|grant|improvement)/i,
+    minItems: 3,
   },
   {
     category: "Catastrophes",
     queries: [
       "flushable wipes sewer backup spill emergency overflow clog damage",
       "wet wipes pump failure sewer blockage contamination sewage spill river ocean",
+      "municipal wastewater spill sewage overflow treatment plant discharge advisory",
+      "city sewer backup force main break lift station failure wastewater spill",
+      "unpermitted wastewater discharge ocean outfall beach advisory",
     ],
-    matcher: /(catastrophe|disaster|spill|overflow|failure|collapse|contamination|emergency|backup|fatberg|rag ?ball)/i,
-    minItems: 2,
+    matcher:
+      /(catastrophe|disaster|spill|overflow|failure|collapse|contamination|emergency|backup|fatberg|rag ?ball|unpermitted|force main|SSO|CSO)/i,
+    minItems: 3,
   },
   {
     category: "Public warnings",
     queries: [
       "utility warning flushable wipes sewer warning public works alert",
       "do not flush wipes warning wastewater department alert Surfrider",
+      "department of health wastewater discharge advisory beach water quality",
+      "city utility public works sewer backup warning residents do not flush",
+      "clean water branch wastewater spill advisory avoid waters",
     ],
-    matcher: /(warning|alert|public works|do not flush|utility department|advisory|campaign|outreach)/i,
+    matcher: /(warning|alert|public works|do not flush|utility department|advisory|campaign|outreach|department of health|\bDOH\b)/i,
     minItems: 2,
   },
   {
@@ -192,8 +217,11 @@ const newsLanes: NewsLane[] = [
     queries: [
       "flushable wipes pump station repair cost sewer maintenance taxpayer",
       "wet wipes infrastructure costs utility repair spending NACWA",
+      "wastewater rate increase sewer bill utility fee ratepayer plant repair",
+      "city sewer repair cost million wastewater treatment plant bond budget",
+      "municipal wastewater cleanup cost taxpayer ratepayer overtime",
     ],
-    matcher: /(funding|grant|bond|budget|cost|investment|repair|upgrades|project|money|ratepayer|taxpayer)/i,
+    matcher: /(funding|grant|bond|budget|cost|investment|repair|upgrades|project|money|ratepayer|taxpayer|rate increase|sewer bill|fee)/i,
     minItems: 2,
   },
   {
@@ -202,8 +230,9 @@ const newsLanes: NewsLane[] = [
       "wastewater screening system grinder pump ragging flushable wipes technology",
       "solids handling pump cutter plate flushable wipes lift station deragging",
       "Work for Water non-flushables collection system tools screens",
+      "wastewater treatment plant screening headworks municipal utility technology",
     ],
-    matcher: /(technology|screening|screen|grinder|pump|impeller|cutter|deragg|solids handling|porcupine|equipment|innovation)/i,
+    matcher: /(technology|screening|screen|grinder|pump|impeller|cutter|deragg|solids handling|porcupine|equipment|innovation|headworks)/i,
     minItems: 2,
   },
   {
@@ -222,8 +251,10 @@ const newsLanes: NewsLane[] = [
       "Surfrider Foundation sewage spill flushable wipes coastal waterways",
       "flushable wipes river estuary bay ocean receiving water pollution",
       "conservation group wastewater overflow beach water quality wipes",
+      "wastewater ocean outfall bay lagoon stream discharge water quality advisory",
     ],
-    matcher: /(surfrider|conservation|watershed|receiving water|river|estuary|bay|ocean|coast|beach|habitat|fish|marine)/i,
+    matcher:
+      /(surfrider|conservation|watershed|receiving water|river|estuary|bay|ocean|coast|beach|habitat|fish|marine|lagoon|stream|outfall)/i,
     minItems: 2,
   },
   {
@@ -232,6 +263,7 @@ const newsLanes: NewsLane[] = [
       "Work for Water wastewater operator flushable wipes collections",
       "wastewater operator ragging pump station wipe clog field crew",
       "WEF nondispersibles flushables collections systems professionals",
+      "municipal wastewater plant operators collections crew sewer maintenance",
     ],
     matcher: /(operator|workforce|work for water|WEF|collections|crew|field|labor|staff|deragg|professional)/i,
     minItems: 2,
@@ -732,10 +764,10 @@ export function isFlushableWipesStory(title: string, summary: string, category =
   );
 }
 
-/** Broad Flush Report relevance: wipes + solutions, science, receiving waters, orgs, and field tech. */
+/** Broad Flush Report relevance: wipes, municipal/utility/plant incidents, costs, laws, waters. */
 function isConsumerProductNoise(title: string, summary: string): boolean {
   const text = `${title} ${summary}`;
-  return /(best flushable wipes|market to \d{4}|marketing budget|holiday ad|collab|hand butts|fragrance free flushable|sensitive-skin demand|big marketing)/i.test(
+  return /(best flushable wipes|market to \d{4}|marketing budget|holiday ad|campaign trail|decks the bathroom|collab|hand butts|fragrance free flushable|sensitive-skin demand|big marketing|dude wipes|dingle bells|goodwipes|wet ones)/i.test(
     text,
   );
 }
@@ -745,17 +777,31 @@ export function isFlushReportStory(title: string, summary: string, category = ""
   const text = `${title} ${summary} ${category}`;
   if (isScienceOrStandardsStory(title, summary, category)) return true;
 
-  const hasWastewater = /(wastewater|sewer|sewage|lift[ -]?station|pump[ -]?station|collections? system|treatment plant|WRRF|utility|public works)/i.test(
-    text,
-  );
+  const hasWastewater =
+    /(wastewater|sewer|sewage|lift[ -]?station|pump[ -]?station|collections? system|treatment plant|WWTP|WRRF|water reclamation|utility|public works|ocean outfall|force main)/i.test(
+      text,
+    );
   const hasProblemOrSolution =
-    /(non-?flushables?|nondispersibles?|ragging|deragg|fatberg|screen(?:ing)?|grinder|solids handling|cutter plate|overflow|backup|clog|blockage|bypass|discharge|receiving water|watershed|surfrider|work for water|\bWEF\b|NACWA|CASA|IWSFG|proposal|solution|pilot|labeling|WIPPES|do not flush)/i.test(
+    /(non-?flushables?|nondispersibles?|ragging|deragg|fatberg|screen(?:ing)?|grinder|solids handling|cutter plate|overflow|backup|clog|blockage|bypass|discharge|unpermitted|advisory|SSO|CSO|outfall|receiving water|watershed|surfrider|work for water|\bWEF\b|NACWA|CASA|IWSFG|proposal|solution|pilot|labeling|WIPPES|do not flush|ratepayer|taxpayer|rate increase|sewer bill|repair cost|cleanup)/i.test(
+      text,
+    );
+  const hasMunicipalBeat =
+    /(city|county|municipality|town of|village of|department of health|\bDOH\b|clean water branch|public works|utility department|wastewater treatment)/i.test(
       text,
     );
 
   const hasSectorOrg = /(surfrider|work for water|\bWEF\b|NACWA|CASA|IWSFG)/i.test(text);
 
   if (hasWastewater && hasProblemOrSolution) return true;
+  if (
+    hasWastewater &&
+    hasMunicipalBeat &&
+    /(spill|discharge|overflow|advisory|backup|rate|bill|fee|bond|budget|ordinance|plant|upgrade|grant|pilot|education|improve|completes|funding)/i.test(
+      text,
+    )
+  ) {
+    return true;
+  }
   if (hasSectorOrg && isFlushableWipesStory(title, summary, category)) return true;
   if (isFlushableWipesStory(title, summary, category) && hasWastewater) return true;
   if (isFlushableWipesStory(title, summary, category) && /(law|bill|proposal|legislation|ordinance|standard|study|pump)/i.test(text)) {
@@ -827,6 +873,14 @@ function extractLocation(title: string, summary: string): string {
     "Tijuana",
     "Mexico",
     "Hawaii",
+    "Oahu",
+    "Oʻahu",
+    "Honolulu",
+    "Kailua",
+    "Kaneohe",
+    "Kāneʻohe",
+    "Maui",
+    "Kalihi",
     "San Diego",
     "New York",
     "Florida",
@@ -1279,8 +1333,8 @@ export async function loadDailyWastewaterStories(options: { forceLive?: boolean 
   }
 
   try {
-    // 1) Fresh umbrella hunt first (laws, proposals, solutions, spills, science, waters).
-    // 2) Lane queries fill topic gaps after that.
+    // 1) Fresh umbrella hunt first (wins + spills: laws, upgrades, advisories, costs, plants).
+    // 2) Lane queries fill topic gaps after that so both good and bad stay visible.
     const laneQueries = newsLanes.flatMap((lane) => lane.queries);
     const orderedQueries = [...UMBRELLA_FRESH_QUERIES, ...laneQueries];
     const feedResults = await Promise.all(orderedQueries.map((query) => fetchFeed(query)));
@@ -1327,7 +1381,7 @@ export async function loadDailyWastewaterStories(options: { forceLive?: boolean 
       intervalKey: dayKey,
       lastAttemptAt: nowIso,
       lastSuccessAt: nowIso,
-      note: "Fresh umbrella drop (laws, proposals, solutions, and related topics) leads the standing archive.",
+      note: "Fresh umbrella drop (municipalities, utilities, plants — wins and spills, laws, costs) leads the standing archive.",
     });
     return withStandingLibrary(accessibleTopStories);
   } catch {
