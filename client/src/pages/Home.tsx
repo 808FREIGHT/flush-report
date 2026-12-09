@@ -14,8 +14,7 @@ import {
   ShieldAlert,
   Waves,
 } from "lucide-react";
-import { FaFacebookF, FaInstagram, FaTiktok, FaXTwitter, FaYoutube } from "react-icons/fa6";
-import { SiThreads } from "react-icons/si";
+import { FaFacebookF, FaInstagram, FaTiktok } from "react-icons/fa6";
 import {
   DailyNewsStory,
   DailyCostSignal,
@@ -196,9 +195,6 @@ const socialApps = [
   { label: "Instagram", key: "instagram", Icon: FaInstagram, url: "https://www.instagram.com/the.flush.report/" },
   { label: "TikTok", key: "tiktok", Icon: FaTiktok, url: "https://www.tiktok.com/@the.flush.report" },
   { label: "Facebook", key: "facebook", Icon: FaFacebookF, url: "https://www.facebook.com/share/1LzKPRs3Qj/" },
-  { label: "YouTube", key: "youtube", Icon: FaYoutube },
-  { label: "X", key: "x", Icon: FaXTwitter },
-  { label: "Threads", key: "threads", Icon: SiThreads },
 ];
 
 
